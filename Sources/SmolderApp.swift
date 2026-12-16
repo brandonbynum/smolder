@@ -35,7 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        LoginItem.setUpOnFirstLaunch()
+        // A debug run from the build folder must not become the copy that opens at login.
+        if !args.contains(where: { $0.hasPrefix("--debug") }) { LoginItem.setUpOnFirstLaunch() }
         controller = StatusController(monitor: monitor, storage: storage)
         storage.startDailyScans()
         LowSpaceNotifier.shared.start(monitor: monitor) { [weak self] in self?.controller?.showCleanup() }
