@@ -398,13 +398,27 @@ final class HoverPanel: NSPanel {
             glass.cornerRadius = Self.cornerRadius
             glass.tintColor = NSColor(srgbRed: 0.105, green: 0.100, blue: 0.094, alpha: 0.6)
             glass.contentView = hosting
-            contentView = glass
+            contentView = Self.clipped(glass)
         } else {
             contentView = Self.frosted(hosting)
         }
     }
 
     private static let cornerRadius: CGFloat = 28
+
+    /// While the panel is the active window, the glass draws its own shadow into the window's corners.
+    /// macOS then outlines the whole rectangle, so keep the glass inside its rounded shape.
+    private static func clipped(_ glass: NSView) -> NSView {
+        let clip = NSView(frame: NSRect(x: 0, y: 0, width: 360, height: 600))
+        clip.wantsLayer = true
+        clip.layer?.cornerRadius = cornerRadius
+        clip.layer?.cornerCurve = .continuous
+        clip.layer?.masksToBounds = true
+        glass.frame = clip.bounds
+        glass.autoresizingMask = [.width, .height]
+        clip.addSubview(glass)
+        return clip
+    }
 
     /// The look before macOS 26: a blurred window behind the same smoky tint.
     private static func frosted(_ content: NSView) -> NSView {
