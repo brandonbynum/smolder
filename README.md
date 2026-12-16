@@ -51,7 +51,19 @@ That's because macOS lets copies of a file share the same storage. Smolder asks 
 
 ## Install
 
-There's no ready-made download yet, so for now you build it yourself. You need Xcode 26 or its Command Line Tools.
+1. **[Download Smolder](https://github.com/brandonbynum/smolder/releases/latest/download/Smolder.dmg)**
+2. Open the download and drag Smolder to your Applications folder.
+3. Open Smolder. It has no Dock icon: look for it in the menu bar.
+
+The download is signed, and Apple has checked it for malware. It needs macOS 14 or later.
+
+If your menu bar is full, macOS may hide Smolder. Open it again from Applications or Spotlight to show its panel.
+
+To update later, quit Smolder, then download it again and replace the old copy.
+
+### Build it yourself
+
+You need Xcode 26 or its Command Line Tools.
 
 ```sh
 git clone https://github.com/brandonbynum/smolder.git
@@ -59,15 +71,13 @@ cd smolder
 ./build.sh install
 ```
 
-This installs Smolder to your Applications folder and opens it. It has no Dock icon: look for it in the menu bar. If your menu bar is full, macOS may hide it; open Smolder again from Applications or Spotlight to show its panel.
-
-To update later, run `git pull && ./build.sh install` in the same folder.
+This builds Smolder, puts it in your Applications folder and opens it. To update, run `git pull && ./build.sh install` in the same folder.
 
 ### Full Disk Access
 
 macOS protects folders such as Messages, Pictures and Documents. To include them, turn on Smolder in **System Settings → Privacy & Security → Full Disk Access**, then choose **Scan again**. Without it, Smolder tells you which folders it left out.
 
-If you have an Apple Development certificate, the build uses it, so this permission survives updates. Without one, you may need to turn it on again after each build.
+This permission survives updates if you use the download. If you build Smolder without an Apple developer certificate, you may need to turn it on again after each build.
 
 ## What it can clear
 
@@ -101,6 +111,7 @@ Scan results stay in `~/Library/Application Support/Smolder`. The package tools 
 ```sh
 ./test.sh     # run the tests
 ./build.sh    # build build/Smolder.app for Apple silicon and Intel
+./release.sh  # make the signed download (needs a Developer ID certificate)
 ```
 
 Some options help while working on it:

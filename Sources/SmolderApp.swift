@@ -492,6 +492,9 @@ enum LoginItem {
     static func setUpOnFirstLaunch() {
         let key = "didSetUpLoginItem"
         guard Bundle.main.bundleIdentifier != nil, !UserDefaults.standard.bool(forKey: key) else { return }
+        // Not from Downloads or the disk image: that copy won't be there next time.
+        let folder = Bundle.main.bundleURL.deletingLastPathComponent().path
+        guard ["/Applications", NSHomeDirectory() + "/Applications"].contains(folder) else { return }
         UserDefaults.standard.set(true, forKey: key)
         set(true)
     }

@@ -15,9 +15,12 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
 # A stable signature keeps Full Disk Access across updates. Ad hoc signatures change with every build.
-IDENTITY=$(security find-identity -v -p codesigning | awk '/"Apple Development/{print $2; exit}')
-[ -n "$IDENTITY" ] || echo "No Apple Development certificate: signing ad hoc, so macOS will forget Full Disk Access." >&2
-codesign --force --sign "${IDENTITY:--}" "$APP"
+# Developer ID comes first, so a build and the download count as the same app.
+IDENTITIES=$(security find-identity -v -p codesigning)
+IDENTITY=$(awk '/"Developer ID Application/{print $2; exit}' <<<"$IDENTITIES")
+[ -n "$IDENTITY" ] || IDENTITY=$(awk '/"Apple Development/{print $2; exit}' <<<"$IDENTITIES")
+[ -n "$IDENTITY" ] || echo "No Apple certificate: signing ad hoc, so macOS will forget Full Disk Access." >&2
+codesign --force --options runtime --sign "${IDENTITY:--}" "$APP"
 
 if [ "${1:-}" = "install" ]; then
   pkill -xU "$UID" Smolder 2>/dev/null || true
