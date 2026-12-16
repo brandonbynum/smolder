@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    # The Liquid Glass APIs need the macOS 26 SDK.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: ./test.sh
+      - name: Build for Apple silicon and Intel
+        run: ./build.sh
+      - name: Check both architectures
+        run: lipo build/Smolder.app/Contents/MacOS/Smolder -verify_arch arm64 x86_64

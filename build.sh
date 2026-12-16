@@ -1,0 +1,29 @@
+#!/bin/bash
+# Builds Smolder.app for Apple silicon and Intel.
+#   ./build.sh            build/Smolder.app
+#   ./build.sh install    also installs it to ~/Applications and opens it
+set -euo pipefail
+cd "$(dirname "$0")"
+APP=build/Smolder.app
+rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/arch
+for arch in arm64 x86_64; do
+  swiftc -O -parse-as-library -swift-version 5 -target "$arch-apple-macos14.0" \
+    Sources/*.swift -o "build/arch/Smolder-$arch"
+done
+lipo -create build/arch/Smolder-* -output "$APP/Contents/MacOS/Smolder"
+cp Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+
+# A stable signature keeps Full Disk Access across updates. Ad hoc signatures change with every build.
+IDENTITY=$(security find-identity -v -p codesigning | awk '/"Apple Development/{print $2; exit}')
+[ -n "$IDENTITY" ] || echo "No Apple Development certificate: signing ad hoc, so macOS will forget Full Disk Access." >&2
+codesign --force --sign "${IDENTITY:--}" "$APP"
+
+if [ "${1:-}" = "install" ]; then
+  pkill -x Smolder 2>/dev/null || true
+  mkdir -p ~/Applications
+  rm -rf ~/Applications/Smolder.app
+  cp -R "$APP" ~/Applications/
+  open ~/Applications/Smolder.app
+  echo "Installed to ~/Applications/Smolder.app"
+fi
