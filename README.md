@@ -43,6 +43,7 @@ That's because macOS lets copies of a file share the same storage. Smolder asks 
 **Keep an eye on everything else**
 - CPU, memory and memory pressure, battery health, network speed and thermals
 - The apps using the most CPU or memory, with their helpers counted together
+- A small note in the panel when there's a newer version of Smolder
 
 <p align="center">
   <img src="docs/details.png" width="600" alt="Folders that grew the most, and the confirmation listing each folder">
@@ -58,7 +59,9 @@ cd smolder
 ./build.sh install
 ```
 
-This installs Smolder to your Applications folder and opens it. It has no Dock icon: look for it in the menu bar.
+This installs Smolder to your Applications folder and opens it. It has no Dock icon: look for it in the menu bar. If your menu bar is full, macOS may hide it; open Smolder again from Applications or Spotlight to show its panel.
+
+To update later, run `git pull && ./build.sh install` in the same folder.
 
 ### Full Disk Access
 
@@ -89,7 +92,9 @@ The rules are in [`Sources/Cleanup.swift`](Sources/Cleanup.swift).
 
 ## Privacy
 
-Smolder makes no network requests and collects nothing. Scan results stay in `~/Library/Application Support/Smolder`. The package tools it runs to clear their own caches (npm, pip and uv) are the ones already on your Mac.
+Smolder collects nothing. Its one network request asks GitHub, once a day, for the number of the latest release. It sends nothing about you or your Mac, though GitHub sees your IP address, as with any visit. It never downloads or installs anything by itself, and you can turn this off with **Check for updates** in the panel's menu.
+
+Scan results stay in `~/Library/Application Support/Smolder`. The package tools it runs to clear their own caches (npm, pip and uv) are the ones already on your Mac.
 
 ## Development
 
@@ -107,6 +112,7 @@ Some options help while working on it:
 | `--page storage\|growth\|cleanup\|confirm\|result` | Picks the page to render |
 | `--demo` | Uses sample data instead of your Mac's |
 | `--simulate low\|warn\|critical` | Pretends space is running out |
+| `--update 9.9.9` | Pretends that version is out, when rendering |
 | `--no-glass` | Shows the look used before macOS 26 |
 
 For example: `build/Smolder.app/Contents/MacOS/Smolder --render panel.png --demo --page cleanup`

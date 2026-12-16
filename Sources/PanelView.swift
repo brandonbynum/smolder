@@ -79,6 +79,7 @@ struct PanelView: View {
                 PressureTile(pressure: monitor.pressure, level: monitor.memLevel, swap: monitor.swapUsed)
             }
             .fixedSize(horizontal: false, vertical: true)
+            if let version = UpdateChecker.shared.available { UpdateRow(version: version) }
             FooterBar()
                 .padding(.top, 2)
         }
@@ -661,10 +662,31 @@ private struct PressureTile: View {
 
 // MARK: Footer
 
+/// Says there's a newer release. Quiet on purpose: nothing is wrong.
+private struct UpdateRow: View {
+    var version: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Smolder \(version) is available")
+                    .font(.system(size: 11.5, weight: .medium))
+                Detail(text: "You have \(UpdateChecker.current)")
+            }
+            Spacer(minLength: 6)
+            Button("See what's new") { UpdateChecker.shared.openReleasePage() }
+                .buttonStyle(FogButtonStyle(prominent: true))
+        }
+        .padding(12)
+        .modifier(Pane())
+    }
+}
+
 private struct FooterBar: View {
     @AppStorage("labelMode") private var labelMode: LabelMode = .disk
     @State private var openAtLogin = LoginItem.isEnabled
     @AppStorage(LowSpaceNotifier.enabledKey) private var notify = true
+    @AppStorage(UpdateChecker.enabledKey) private var checkForUpdates = true
 
     var body: some View {
         HStack(spacing: 8) {
@@ -692,7 +714,10 @@ private struct FooterBar: View {
                     }
                 Toggle("Notify when space is low", isOn: $notify)
                     .onChange(of: notify) { _, on in if on { LowSpaceNotifier.shared.askPermission() } }
+                Toggle("Check for updates", isOn: $checkForUpdates)
+                    .onChange(of: checkForUpdates) { _, on in UpdateChecker.shared.setEnabled(on) }
                 Divider()
+                Text("Version \(UpdateChecker.current)")
                 Button("Quit Smolder") { NSApp.terminate(nil) }
             } label: {
                 Image(systemName: "ellipsis")

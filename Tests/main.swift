@@ -165,6 +165,12 @@ check(catalog.empty(target(caches + "/Homebrew")!, running: idle) == .cleared &&
 check(catalog.empty(CleanupTarget(label: "client", path: home + "/Code/client"), running: idle) == .refused && exists(home + "/Code/client/secret-project/file"), "Code/client is refused even when asked for directly")
 check(exists(caches + "/com.apple.Safari/cache") && exists(clones + "/something-else/x") && exists(caches + "/mystery-updater/update.zip"), "everything else is untouched")
 
+print("Updates")
+check(UpdateRule.isNewer("v0.2.0", than: "0.1.0") && UpdateRule.isNewer("0.10.0", than: "0.9.3") && UpdateRule.isNewer("1", than: "0.9"), "a higher version is newer")
+check(!UpdateRule.isNewer("v0.2.0", than: "0.2.0") && !UpdateRule.isNewer("0.2", than: "0.2.0") && !UpdateRule.isNewer("0.1.9", than: "0.2.0"), "the same or an older version isn't")
+check(!UpdateRule.isNewer("1.0-beta", than: "0.2.0") && !UpdateRule.isNewer("", than: "0.2.0") && !UpdateRule.isNewer("1..0", than: "0.2.0"), "a version that can't be read is ignored")
+check(UpdateRule.version(fromRelease: Data(#"{"tag_name": "v1.2.0", "name": "x"}"#.utf8)) == "1.2.0" && UpdateRule.version(fromRelease: Data("<html>".utf8)) == nil, "the version comes from the release's tag")
+
 print(failures == 0 ? "All passed" : "\(failures) failed")
 try? fm.removeItem(atPath: base)
 exit(failures == 0 ? 0 : 1)

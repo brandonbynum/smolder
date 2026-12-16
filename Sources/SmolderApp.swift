@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller = StatusController(monitor: monitor, storage: storage)
         storage.startDailyScans()
         LowSpaceNotifier.shared.start(monitor: monitor) { [weak self] in self?.controller?.showCleanup() }
+        UpdateChecker.shared.start()
         if args.contains("--debug-cycle") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.controller?.debugCycle(40) }
         }
@@ -49,6 +50,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if args.contains("--debug-show") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.controller?.debugShow() }
         }
+    }
+
+    /// Opening the app again shows the panel. macOS hides menu bar items that don't fit, so this may be the only way in.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        controller?.open()
+        return false
     }
 }
 
@@ -99,6 +106,8 @@ final class StatusController: NSObject {
             DispatchQueue.main.async { if let self, self.panel.isVisible { self.position(animated: false) } }
         }
 
+        // Lets macOS remember where you drag the item.
+        item.autosaveName = "Smolder"
         if let button = item.button {
             button.imagePosition = .imageLeading
             button.target = self
@@ -202,13 +211,14 @@ final class StatusController: NSObject {
     // MARK: Pinning
 
     @objc private func statusItemClicked() {
-        if pinned {
-            hidePanel()
-        } else {
-            showWork?.cancel()
-            showPanel()
-            pin()
-        }
+        if pinned { hidePanel() } else { open() }
+    }
+
+    /// Shows the panel and keeps it open until you click elsewhere.
+    func open() {
+        showWork?.cancel()
+        showPanel()
+        pin()
     }
 
     private func pin() {
@@ -235,9 +245,7 @@ final class StatusController: NSObject {
 
     /// Opens the panel on the Clean up page, for a clicked notification.
     func showCleanup() {
-        showWork?.cancel()
-        showPanel()
-        pin()
+        open()
         storage.show(.cleanup)
     }
 
@@ -514,6 +522,9 @@ enum Snapshot {
         }
         if let i = CommandLine.arguments.firstIndex(of: "--page"), i + 1 < CommandLine.arguments.count {
             storage.showForRender(CommandLine.arguments[i + 1])
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--update"), i + 1 < CommandLine.arguments.count {
+            UpdateChecker.shared.show(CommandLine.arguments[i + 1])
         }
         // `--demo-history` fills the chart, which otherwise only has ~5 s of samples in a render.
         if CommandLine.arguments.contains("--demo-history") {

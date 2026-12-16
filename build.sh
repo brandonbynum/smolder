@@ -20,7 +20,10 @@ IDENTITY=$(security find-identity -v -p codesigning | awk '/"Apple Development/{
 codesign --force --sign "${IDENTITY:--}" "$APP"
 
 if [ "${1:-}" = "install" ]; then
-  pkill -x Smolder 2>/dev/null || true
+  pkill -xU "$UID" Smolder 2>/dev/null || true
+  # macOS refuses to open the new copy while the old one is still quitting.
+  for _ in {1..50}; do pgrep -xU "$UID" Smolder >/dev/null || break; sleep 0.1; done
+  sleep 0.5
   # Accounts that can't change /Applications get their own folder instead.
   DEST=/Applications
   [ -w "$DEST" ] || { DEST=~/Applications; mkdir -p "$DEST"; }
