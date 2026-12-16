@@ -58,7 +58,7 @@ cd smolder
 ./build.sh install
 ```
 
-This installs Smolder to `~/Applications` and opens it.
+This installs Smolder to your Applications folder and opens it. It has no Dock icon: look for it in the menu bar.
 
 ### Full Disk Access
 

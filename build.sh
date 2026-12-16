@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Smolder.app for Apple silicon and Intel.
 #   ./build.sh            build/Smolder.app
-#   ./build.sh install    also installs it to ~/Applications and opens it
+#   ./build.sh install    also installs it to /Applications and opens it
 set -euo pipefail
 cd "$(dirname "$0")"
 APP=build/Smolder.app
@@ -21,9 +21,13 @@ codesign --force --sign "${IDENTITY:--}" "$APP"
 
 if [ "${1:-}" = "install" ]; then
   pkill -x Smolder 2>/dev/null || true
-  mkdir -p ~/Applications
-  rm -rf ~/Applications/Smolder.app
-  cp -R "$APP" ~/Applications/
-  open ~/Applications/Smolder.app
-  echo "Installed to ~/Applications/Smolder.app"
+  # Accounts that can't change /Applications get their own folder instead.
+  DEST=/Applications
+  [ -w "$DEST" ] || { DEST=~/Applications; mkdir -p "$DEST"; }
+  rm -rf "$DEST/Smolder.app"
+  cp -R "$APP" "$DEST/"
+  # Earlier versions installed to ~/Applications. Don't leave a second copy there.
+  [ "$DEST" = ~/Applications ] || rm -rf ~/Applications/Smolder.app
+  open "$DEST/Smolder.app"
+  echo "Installed to $DEST/Smolder.app"
 fi
